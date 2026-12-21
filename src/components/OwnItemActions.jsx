@@ -1,0 +1,20 @@
+import { useState } from 'react';
+import Form, { itemFields } from './Form.jsx';
+import { run } from '../data/store.js';
+import { saveItem, removeItem } from '../domain/actions.js';
+
+export default function OwnItemActions({ item, me }) {
+  const [editing, setEditing] = useState(false);
+  if (editing) {
+    return <Form fields={itemFields} initial={item} submit="Save" onCancel={() => setEditing(false)}
+      onSubmit={({ title, image, caption, link, limit }) => {
+        const ok = run(saveItem, me, item.listId, item.id, { title, image, caption, link, limit });
+        if (ok) setEditing(false);
+        return ok;
+      }} />;
+  }
+  return <>
+    <button onClick={() => setEditing(true)}>Edit</button>
+    <button onClick={() => confirm('Delete this item?') && run(removeItem, me, item.id)}>Delete</button>
+  </>;
+}
