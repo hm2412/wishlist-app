@@ -33,11 +33,11 @@ export default function Form({ fields, initial = {}, submit, onSubmit, onCancel 
       return (
         <div key={name} className="field">
           <label className="switch">
-            <input type="checkbox" role="switch" checked={!!value} onChange={(e) => set(name, e.target.checked ? 1 : '')} />{label}
+            <input type="checkbox" role="switch" checked={!!value} onChange={(e) => set(name, e.target.checked ? 1 : '')} />
+            <span className="track"><span className="knob" /></span>{label}
           </label>
           <button type="button" className="info" aria-label="About limits" aria-expanded={help} onClick={() => setHelp(!help)}>i</button>
-          {value !== '' && <input type="number" min="1" required aria-label="How many people can claim" {...props} />}
-          {help && <p>Limits how many friends can say they’re buying this.</p>}
+          {help && <p>Only one friend can say they’re buying this.</p>}
         </div>
       );
     }
@@ -62,7 +62,6 @@ export default function Form({ fields, initial = {}, submit, onSubmit, onCancel 
 export const listFields = [
   { name: 'title', label: 'Title', required: true, maxLength: 80 },
   { name: 'caption', label: 'Caption', placeholder: '(Optional) Caption', hideLabel: true, maxLength: 280 },
-  { name: 'unlockDate', label: 'Lock my wishlist until...', type: 'date', layout: 'date' },
 ];
 
 export const itemFields = [

@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import Form, { itemFields } from './Form.jsx';
 
-const Thumb = ({ item }) => item.image
-  ? <img className="thumb" src={item.image} alt="" />
-  : <span className="thumb">Image</span>;
+const Thumb = ({ item }) => item.image && <img className="thumb" src={item.image} alt="" />;
 
 // Cards, an item panel and the in-line "Add item" panel. Used by owners and friends.
 export default function ItemList({ heading, items, actions, onAdd }) {
@@ -32,7 +30,7 @@ export default function ItemList({ heading, items, actions, onAdd }) {
         <h2>{item.title}</h2>
         {item.addedByFriend && <p><strong>Added by {item.addedByName}</strong></p>}
         {item.removed && <p><strong>Removed by owner</strong></p>}
-        {item.image && <Thumb item={item} />}
+        <Thumb item={item} />
         <p>{item.caption}</p>
         {item.link && <p><a href={item.link} target="_blank" rel="noreferrer">🔗 {item.link.split('/')[2]}</a></p>}
         <div>{actions(item)}</div>
@@ -43,7 +41,7 @@ export default function ItemList({ heading, items, actions, onAdd }) {
   return <>
     <div className="bar">{heading}
       <button className="toggle" onClick={toggle} title={`Switch to ${view === 'grid' ? 'list' : 'grid'} view`}>
-        {view === 'grid' ? 'Grid view' : 'List view'}
+        {view === 'grid' ? 'List view' : 'Grid view'}
       </button>
     </div>
     <ul className={`items ${view}`}>

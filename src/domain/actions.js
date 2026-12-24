@@ -1,19 +1,13 @@
 // Pure write rules: (db, ...args) => new db. They throw when a rule is broken.
-import { isAccount, isUnlocked, hasFriendActivity } from './rules.js';
+import { isAccount } from './rules.js';
 
 const need = (ok, message) => { if (!ok) throw new Error(message); };
 const put = (db, table, row) => ({ ...db, [table]: { ...db[table], [row.id]: row } });
 
-export function saveList(db, userId, id, fields, today) {
+export function saveList(db, userId, id, fields) {
   const old = db.lists[id];
   need(!old || old.ownerId === userId, 'Not your list');
   need(fields.title?.trim(), 'Title is required');
-  const date = fields.unlockDate || '';
-  if (date !== (old?.unlockDate || '')) {
-    need(!date || date > today, 'Pick a future date');
-    const earlier = date && (!old?.unlockDate || date < old.unlockDate);
-    need(!(old && earlier && hasFriendActivity(db, old)), 'The date can only be moved later');
-  }
   return put(db, 'lists', { members: {}, token: crypto.randomUUID(), ...old, ...fields, id, ownerId: old?.ownerId ?? userId });
 }
 
@@ -49,16 +43,15 @@ export function removeItem(db, userId, itemId) {
   return put(db, 'items', { ...item, removed: true });
 }
 
-function openForClaims(db, userId, itemId, today) {
+function openForClaims(db, userId, itemId) {
   const item = db.items[itemId];
   const list = db.lists[item.listId];
   need(list.ownerId !== userId, 'Owners cannot claim');
-  need(!isUnlocked(list, today), 'Claims are closed');
   return item;
 }
 
-export function claim(db, userId, itemId, today) {
-  const item = openForClaims(db, userId, itemId, today);
+export function claim(db, userId, itemId) {
+  const item = openForClaims(db, userId, itemId);
   const claims = db.claims.filter((c) => c.itemId === itemId);
   if (claims.some((c) => c.userId === userId)) return db;
   need(!item.removed, 'This item was removed');
@@ -66,8 +59,8 @@ export function claim(db, userId, itemId, today) {
   return { ...db, claims: [...db.claims, { itemId, userId, at: Date.now() }] };
 }
 
-export function unclaim(db, userId, itemId, today) {
-  openForClaims(db, userId, itemId, today);
+export function unclaim(db, userId, itemId) {
+  openForClaims(db, userId, itemId);
   return { ...db, claims: db.claims.filter((c) => !(c.itemId === itemId && c.userId === userId)) };
 }
 

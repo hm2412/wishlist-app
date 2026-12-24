@@ -1,13 +1,13 @@
 import Form, { listFields } from '../components/Form.jsx';
 import { run, deleteAccount } from '../data/store.js';
 import { saveList } from '../domain/actions.js';
-import { isAccount, todayString } from '../domain/rules.js';
+import { isAccount } from '../domain/rules.js';
 
 export default function Home({ db, me }) {
   const mine = Object.values(db.lists).filter((l) => l.ownerId === me);
   const create = (fields) => {
     const id = crypto.randomUUID();
-    const ok = run(saveList, me, id, fields, todayString());
+    const ok = run(saveList, me, id, fields);
     if (ok) location.hash = `/list/${id}`;
     return ok;
   };

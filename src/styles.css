@@ -9,21 +9,15 @@ header { display:flex; flex-wrap:wrap; justify-content:space-between; align-item
 main { max-width:1344px; margin:auto; padding:64px 48px; }
 .narrow { max-width:663px; }
 input,textarea,button { font:inherit; color:#000; border:1px solid #000; border-radius:10px; background:var(--field); padding:10px 14px; max-width:100%; }
-button { cursor:pointer; background:var(--blue); } button:disabled { opacity:.5; cursor:default; }
 :focus-visible, .upload:focus-within { outline:3px solid var(--teal); outline-offset:3px; }
 form .field { margin:0 0 24px; font-size:24px; font-weight:600; }
 .inline { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
 .inline input,.inline textarea { flex:1; min-width:200px; }
 .wide { width:100%; }
-.date span { display:block; color:var(--teal); margin-bottom:12px; }
-input[type=date] { background:var(--grey); border:0; border-radius:0; width:279px; font-weight:600; }
 .primary { min-width:200px; min-height:70px; text-align:left; font-size:36px; font-weight:600; box-shadow:var(--raised); margin:16px 16px 0 0; }
 .upload { display:flex; align-items:center; justify-content:center; width:200px; height:200px; background:var(--grey); cursor:pointer; margin-top:12px; overflow:hidden; }
 .upload img { width:100%; height:100%; object-fit:cover; }
 .upload input { position:absolute; opacity:0; width:1px; height:1px; }
-.switch { display:inline-flex; align-items:center; gap:8px; padding:3px 14px 3px 3px; border:1px solid #000; border-radius:25px; background:#fff; cursor:pointer; }
-.switch input { appearance:none; width:42px; height:42px; padding:0; border-radius:50%; background:#fff; }
-.switch input:checked { background:var(--mint); }
 .info { border:0; background:none; vertical-align:top; padding:0 8px; font-weight:600; }
 .signin { display:grid; gap:18px; justify-items:start; } .signin form { display:flex; flex-wrap:wrap; gap:22px; }
 .signin .google { background:var(--field); min-width:367px; max-width:100%; text-align:left; }
@@ -37,7 +31,6 @@ input[type=date] { background:var(--grey); border:0; border-radius:0; width:279p
 .grid .card { min-height:275px; }
 .items li:nth-child(5n+2) .card { background:#9BEBCF; } .items li:nth-child(5n+3) .card { background:#F0D2E3; }
 .items li:nth-child(5n+4) .card { background:#F2D0BF; } .items li:nth-child(5n) .card { background:#F5F2D1; }
-.thumb { display:flex; align-items:center; justify-content:center; width:100%; height:190px; background:var(--grey); font:400 20px 'Open Sans',sans-serif; object-fit:cover; }
 .list .card { flex-direction:row; flex-wrap:wrap; align-items:center; gap:24px; } .list .thumb { width:100px; height:80px; }
 .card small { font-size:16px; font-weight:400; }
 .items li .add { align-items:center; justify-content:center; background:var(--grey); box-shadow:none; color:var(--field); font:600 200px/1 'Nunito',sans-serif; }
@@ -45,6 +38,20 @@ input[type=date] { background:var(--grey); border:0; border-radius:0; width:279p
 .panel { max-width:457px; margin:auto; }
 .panel > button, .panel div > button { margin:0 8px 8px 0; }
 .lists a { display:inline-block; color:#000; padding:8px 0; }
+button { cursor:pointer; background:var(--blue); transition:transform .08s ease, box-shadow .08s ease, filter .08s ease; }
+button:disabled { opacity:.5; cursor:default; }
+button:not(:disabled):active { transform:translateY(2px) scale(.97); filter:brightness(.95); }
+.primary:not(:disabled):active, .card:not(.add):not(:disabled):active { transform:translate(3px,3px); box-shadow:1px 1px 0 rgb(0 0 0/.75), inset 3px 3px 6px rgb(0 0 0/.3); }
+.toggle:not(:disabled):active { transform:translateY(2px); box-shadow:inset 3px 3px 6px rgb(0 0 0/.3); }
+.thumb { display:block; width:100%; height:190px; object-fit:cover; background:var(--grey); }
+.list .thumb { width:100px; height:80px; }
+.switch { position:relative; display:inline-flex; align-items:center; gap:12px; padding:4px 18px 4px 4px; border:1px solid #000; border-radius:30px; background:#fff; cursor:pointer; }
+.switch input { position:absolute; opacity:0; width:1px; height:1px; }
+.track { position:relative; width:72px; height:38px; border:1px solid #000; border-radius:19px; background:var(--grey); transition:background .2s; }
+.knob { position:absolute; top:3px; left:3px; width:30px; height:30px; border:1px solid #000; border-radius:50%; background:#fff; box-shadow:1px 1px 2px rgb(0 0 0/.4); transition:transform .2s ease; }
+.switch input:checked + .track { background:var(--mint); } .switch input:checked + .track .knob { transform:translateX(34px); }
+.switch input:focus-visible + .track { outline:3px solid var(--teal); outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { button, .track, .knob { transition:none; } }
 @media (max-width:700px) {
   header { padding:16px; min-height:0; } .logo { font-size:56px; } main { padding:32px 16px; }
   h1 { font-size:34px; } h2,.primary { font-size:28px; } .signin .google { min-width:0; }

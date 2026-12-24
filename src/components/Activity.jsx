@@ -1,6 +1,6 @@
 import { isAccount } from '../domain/rules.js';
 
-// Claims and comments. Read-only when no handlers are passed (owner after unlock).
+// Claims and comments. Read-only when no handlers are passed.
 export default function Activity({ item, me, onClaim, onUnclaim, onComment, onDelete }) {
   const mine = item.claims.some((c) => c.userId === me);
   const full = item.limit && item.claims.length >= +item.limit;
