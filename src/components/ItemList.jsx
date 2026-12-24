@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import Form, { itemFields } from './Form.jsx';
+import ItemDetail from './ItemDetail.jsx';
 
-const Thumb = ({ item }) => item.image && <img className="thumb" src={item.image} alt="" />;
-
-// Cards, an item panel and the in-line "Add item" panel. Used by owners and friends.
-export default function ItemList({ heading, items, actions, onAdd }) {
+// Cards, the item page and the in-line "Add item" panel. Used by owners and friends.
+export default function ItemList({ heading, detailHeading = heading, items, actions, aside, onAdd }) {
   const [view, setView] = useState(localStorage.getItem('view') || 'grid');
   const [open, setOpen] = useState(null); // item id, 'new' or null
   const item = items.find((i) => i.id === open);
@@ -24,17 +23,8 @@ export default function ItemList({ heading, items, actions, onAdd }) {
   }
 
   if (item) {
-    return <>{heading}
-      <div className="panel">
-        <button onClick={() => setOpen(null)}>← Back</button>
-        <h2>{item.title}</h2>
-        {item.addedByFriend && <p><strong>Added by {item.addedByName}</strong></p>}
-        {item.removed && <p><strong>Removed by owner</strong></p>}
-        <Thumb item={item} />
-        <p>{item.caption}</p>
-        {item.link && <p><a href={item.link} target="_blank" rel="noreferrer">🔗 {item.link.split('/')[2]}</a></p>}
-        <div>{actions(item)}</div>
-      </div>
+    return <>{detailHeading}
+      <ItemDetail item={item} onBack={() => setOpen(null)} aside={aside?.(item)}>{actions(item)}</ItemDetail>
     </>;
   }
 
@@ -48,7 +38,7 @@ export default function ItemList({ heading, items, actions, onAdd }) {
       {items.map((i) => (
         <li key={i.id}>
           <button className="card" onClick={() => setOpen(i.id)}>
-            <Thumb item={i} />
+            {i.image && <img className="thumb" src={i.image} alt="" />}
             <span>{i.title}</span>
             {i.addedByFriend && <small>Added by {i.addedByName}</small>}
             {i.removed && <small>Removed by owner</small>}

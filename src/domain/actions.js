@@ -69,7 +69,7 @@ export function saveComment(db, userId, itemId, commentId, text) {
   need(db.lists[db.items[itemId].listId].ownerId !== userId, 'Owners cannot comment');
   const old = db.comments.find((c) => c.id === commentId);
   need(!old || old.userId === userId, 'Not your comment');
-  const row = { id: commentId || crypto.randomUUID(), itemId, userId, text: text.trim() };
+  const row = { id: commentId || crypto.randomUUID(), itemId, userId, text: text.trim(), at: old?.at ?? Date.now() };
   return { ...db, comments: old ? db.comments.map((c) => (c === old ? row : c)) : [...db.comments, row] };
 }
 

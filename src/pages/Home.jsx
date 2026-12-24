@@ -12,13 +12,17 @@ export default function Home({ db, me }) {
     return ok;
   };
   return (
-    <main className="narrow">
-      <h1>New wishlist</h1>
-      <Form fields={listFields} submit="Create" onSubmit={create} />
-      {mine.length > 0 && <>
-        <h2 style={{ marginTop: 64 }}>My wishlists</h2>
-        <ul className="lists">{mine.map((l) => <li key={l.id}><a href={`#/list/${l.id}`}>{l.title}</a></li>)}</ul>
-      </>}
+    <main>
+      <div className="panel big">
+        <h2>New wishlist</h2>
+        <Form fields={listFields} submit="Create" flat onSubmit={create} />
+      </div>
+      {mine.length > 0 && (
+        <div className="panel big">
+          <h2>My wishlists</h2>
+          <ul className="lists">{mine.map((l) => <li key={l.id}><a href={`#/list/${l.id}`}>{l.title}</a></li>)}</ul>
+        </div>
+      )}
       {isAccount(me) && <button onClick={() => confirm('Delete your account and lists?') && deleteAccount()}>Delete account</button>}
     </main>
   );

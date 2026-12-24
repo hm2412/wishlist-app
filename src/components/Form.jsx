@@ -2,9 +2,8 @@ import { useState } from 'react';
 
 const MAX_IMAGE = 500 * 1024;
 
-export default function Form({ fields, initial = {}, submit, onSubmit, onCancel }) {
+export default function Form({ fields, initial = {}, submit, flat, onSubmit, onCancel }) {
   const [values, setValues] = useState(initial);
-  const [help, setHelp] = useState(false);
   const set = (name, value) => setValues((v) => ({ ...v, [name]: value }));
 
   const readImage = (name, file) => {
@@ -20,24 +19,26 @@ export default function Form({ fields, initial = {}, submit, onSubmit, onCancel 
     const props = { value, onChange: (e) => set(name, e.target.value), ...rest };
     if (type === 'file') {
       return (
-        <div key={name} className="field">{label}
-          <label className="upload">
-            {value ? <img src={value} alt="Selected" /> : <span aria-hidden="true">+</span>}
-            <input type="file" accept="image/*" aria-label="Choose image" onChange={(e) => readImage(name, e.target.files[0])} />
+        <div key={name} className="field">
+          <label className="inline">{label}
+            <input type="file" accept="image/*" onChange={(e) => readImage(name, e.target.files[0])} />
           </label>
-          {value && <button type="button" onClick={() => set(name, '')}>Remove image</button>}
+          {value && <div><img className="preview" src={value} alt="Selected" />
+            <button type="button" onClick={() => set(name, '')}>Remove image</button></div>}
         </div>
       );
     }
     if (type === 'limit') {
       return (
-        <div key={name} className="field">
-          <label className="switch">
+        <div key={name} className="field limit">
+          <label className="switch">{label}
             <input type="checkbox" role="switch" checked={!!value} onChange={(e) => set(name, e.target.checked ? 1 : '')} />
-            <span className="track"><span className="knob" /></span>{label}
+            <span className="track"><span className="knob" /></span>
           </label>
-          <button type="button" className="info" aria-label="About limits" aria-expanded={help} onClick={() => setHelp(!help)}>i</button>
-          {help && <p>Only one friend can say they’re buying this.</p>}
+          <span className="tip-wrap">
+            <button type="button" className="info" aria-describedby="limit-tip">i</button>
+            <span id="limit-tip" role="tooltip" className="tip">Only one friend can say they’re buying this.</span>
+          </span>
         </div>
       );
     }
@@ -53,7 +54,7 @@ export default function Form({ fields, initial = {}, submit, onSubmit, onCancel 
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (onSubmit(values) && !initial.title) { setValues(initial); e.target.reset(); } }}>
       {fields.map(render)}
-      <button className="primary">{submit}</button>
+      <button className={flat ? 'flat' : 'primary'}>{submit}</button>
       {onCancel && <button type="button" onClick={onCancel}>Cancel</button>}
     </form>
   );
@@ -69,5 +70,5 @@ export const itemFields = [
   { name: 'image', label: 'Image', type: 'file' },
   { name: 'caption', label: 'Caption', type: 'textarea' },
   { name: 'link', label: 'Link', type: 'url', placeholder: '🔗 Link', hideLabel: true },
-  { name: 'limit', label: 'Limit item', type: 'limit' },
+  { name: 'limit', label: 'Limit to 1', type: 'limit' },
 ];

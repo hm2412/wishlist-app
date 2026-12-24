@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import ItemList from '../components/ItemList.jsx';
 import OwnItemActions from '../components/OwnItemActions.jsx';
-import Activity from '../components/Activity.jsx';
+import Buying from '../components/Buying.jsx';
+import Comments from '../components/Comments.jsx';
 import SignIn from '../components/SignIn.jsx';
 import { run } from '../data/store.js';
 import * as act from '../domain/actions.js';
@@ -11,6 +12,7 @@ export default function Friend({ db, me, list }) {
   const [name, setName] = useState('');
   const joined = list.members[me];
   const owner = db.users[list.ownerId]?.name;
+  const detailHeading = <h1>{owner}’s wishlist</h1>;
   const heading = <div><p>{owner}’s wishlist</p><h1>{list.title}</h1><p>{list.caption}</p></div>;
 
   if (!joined) {
@@ -27,16 +29,17 @@ export default function Friend({ db, me, list }) {
 
   return (
     <main>
-      <ItemList heading={heading} items={friendItems(db, list)}
+      <ItemList heading={heading} detailHeading={detailHeading} items={friendItems(db, list)}
         onAdd={(f) => run(act.saveItem, me, list.id, null, f)}
         actions={(item) => <>
-          {item.addedBy === me && !item.removed && <OwnItemActions item={item} me={me} />}
-          <Activity item={item} me={me}
+          <Buying item={item} me={me}
             onClaim={() => run(act.claim, me, item.id)}
-            onUnclaim={() => run(act.unclaim, me, item.id)}
-            onComment={(id, text) => run(act.saveComment, me, item.id, id, text)}
-            onDelete={(id) => run(act.removeComment, me, id)} />
-        </>} />
+            onUnclaim={() => run(act.unclaim, me, item.id)} />
+          {item.addedBy === me && !item.removed && <OwnItemActions item={item} me={me} />}
+        </>}
+        aside={(item) => <Comments item={item} me={me}
+          onComment={(id, text) => run(act.saveComment, me, item.id, id, text)}
+          onDelete={(id) => run(act.removeComment, me, id)} />} />
       <p>You are {joined}.</p>
       {!isAccount(me) && <SignIn title="Create an account to edit later" />}
     </main>
