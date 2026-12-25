@@ -105,3 +105,8 @@ export function deleteUser(db, userId) {
   return { users, lists: Object.fromEntries(lists), items: Object.fromEntries(items), claims,
     comments: db.comments.filter((c) => c.userId !== userId) };
 }
+
+export function setName(db, userId, name) {
+  need(name.trim(), 'Name is required');
+  return { ...db, users: { ...db.users, [userId]: { ...db.users[userId], name: name.trim() } } };
+}

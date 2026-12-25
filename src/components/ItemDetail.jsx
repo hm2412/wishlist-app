@@ -10,8 +10,10 @@ export default function ItemDetail({ item, onBack, aside, children }) {
           {item.addedByFriend && <p><strong>Added by {item.addedByName}</strong></p>}
           {item.removed && <p><strong>Removed by owner</strong></p>}
           {item.caption && <p className="caption">{item.caption}</p>}
-          {item.link && <a className="pill" href={item.link} target="_blank" rel="noreferrer">🔗 <u>{item.link.split('/')[2]}</u></a>}
-          {children}
+          <div className="detail-actions">
+            {item.link && <a className="pill" href={item.link} target="_blank" rel="noreferrer">🔗 <u>{item.link.split('/')[2]}</u></a>}
+            {children}
+          </div>
         </div>
         {aside}
       </div>

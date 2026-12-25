@@ -54,7 +54,7 @@ export default function Form({ fields, initial = {}, submit, flat, onSubmit, onC
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (onSubmit(values) && !initial.title) { setValues(initial); e.target.reset(); } }}>
       {fields.map(render)}
-      <button className={flat ? 'flat' : 'primary'}>{submit}</button>
+      <button className={flat ? 'primary plain' : 'primary'}>{submit}</button>
       {onCancel && <button type="button" onClick={onCancel}>Cancel</button>}
     </form>
   );
@@ -72,3 +72,6 @@ export const itemFields = [
   { name: 'link', label: 'Link', type: 'url', placeholder: '🔗 Link', hideLabel: true },
   { name: 'limit', label: 'Limit to 1', type: 'limit' },
 ];
+
+// Friends can't set a link or a limit on the items they add.
+export const friendFields = itemFields.filter((f) => !['link', 'limit'].includes(f.name));

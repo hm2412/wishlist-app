@@ -29,7 +29,7 @@ export default function Friend({ db, me, list }) {
 
   return (
     <main>
-      <ItemList heading={heading} detailHeading={detailHeading} items={friendItems(db, list)}
+      <ItemList friendView heading={heading} detailHeading={detailHeading} items={friendItems(db, list)}
         onAdd={(f) => run(act.saveItem, me, list.id, null, f)}
         actions={(item) => <>
           <Buying item={item} me={me}
