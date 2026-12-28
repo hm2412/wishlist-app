@@ -3,7 +3,7 @@ import ItemList from '../components/ItemList.jsx';
 import OwnItemActions from '../components/OwnItemActions.jsx';
 import SignIn from '../components/SignIn.jsx';
 import { run } from '../data/store.js';
-import { saveList, saveItem, replaceToken } from '../domain/actions.js';
+import { saveList, saveItem, replaceToken } from '../data/api.js';
 import { ownerItems, isAccount } from '../domain/rules.js';
 
 export default function Editor({ db, me, list }) {

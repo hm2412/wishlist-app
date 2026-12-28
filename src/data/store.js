@@ -1,52 +1,107 @@
-// The only file that touches storage. Replace it to use a real backend.
+// The only file that holds app state and talks to auth. Pages read it with useStore().
 import { useSyncExternalStore } from 'react';
-import { adoptUser, deleteUser } from '../domain/actions.js';
+import { supabase } from './supabase.js';
+import { setAccountId } from '../domain/rules.js';
 
-const KEY = 'wishlist-db';
-const EMPTY = JSON.stringify({ users: {}, lists: {}, items: {}, claims: [], comments: [] });
+const EMPTY = { users: {}, lists: {}, items: {}, claims: [], comments: [] };
+let state = { db: EMPTY, me: null, email: '', ready: false, error: null };
 const listeners = new Set();
-const emit = () => listeners.forEach((l) => l());
-const subscribe = (l) => {
-  listeners.add(l);
-  window.addEventListener('storage', l); // live updates from other tabs
-  return () => { listeners.delete(l); window.removeEventListener('storage', l); };
-};
-const raw = () => localStorage.getItem(KEY) || EMPTY;
+const set = (next) => { state = { ...state, ...next }; listeners.forEach((l) => l()); };
+const subscribe = (l) => { listeners.add(l); return () => listeners.delete(l); };
+export const useStore = () => useSyncExternalStore(subscribe, () => state);
 
-// Session is per tab, so each tab can be a different person while testing.
-function userId() {
-  let id = sessionStorage.getItem('uid');
-  if (!id) sessionStorage.setItem('uid', (id = `guest:${crypto.randomUUID()}`));
-  return id;
-}
+const ms = (t) => new Date(t).getTime();
+const fail = (e) => !state.ready && set({ error: e.message || String(e), ready: true });
+const redirectTo = () => location.origin + location.pathname;
 
-export function useStore() {
-  const data = useSyncExternalStore(subscribe, raw);
-  const me = useSyncExternalStore(subscribe, userId);
-  return { db: JSON.parse(data), me };
-}
+// Loads everything this user is allowed to see. Light refreshes skip items (they can carry images).
+async function refresh(full = true) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return;
+  const { user } = session;
+  setAccountId(user.is_anonymous ? null : user.id);
+  const token = location.hash.startsWith('#/s/') ? location.hash.split('/')[2] : null;
+  const all = (t) => supabase.from(t).select('*');
+  const none = { data: [] };
+  const results = await Promise.all([all('profiles'), all('lists'), all('members'), full ? all('items') : none,
+    all('claims'), all('comments'), token ? supabase.rpc('list_by_token', { p_token: token }) : none]);
+  const bad = results.find((r) => r.error);
+  if (bad) return fail(bad.error);
+  const [profiles, lists, members, items, claims, comments, shared] = results.map((r) => r.data);
 
-export function run(action, ...args) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(action(JSON.parse(raw()), ...args)));
-    emit();
-    return true;
-  } catch (e) {
-    alert(e.message);
-    return false;
-  }
-}
-
-// Mock sign-in: no passwords are collected or stored.
-export function signIn(email) {
-  const id = `acct:${email.trim().toLowerCase()}`;
-  const from = userId();
-  const ok = run((db) => {
-    const next = adoptUser(db, from, id);
-    return { ...next, users: { ...next.users, [id]: { name: email.split('@')[0] } } };
+  const db = { users: {}, lists: {}, items: full ? {} : state.db.items, claims: [], comments: [] };
+  profiles.forEach((p) => { db.users[p.id] = { name: p.name }; });
+  [...lists, ...shared].forEach((l) => {
+    db.lists[l.id] = { id: l.id, ownerId: l.owner_id, title: l.title, caption: l.caption, token: l.token, members: {} };
   });
-  if (ok) { sessionStorage.setItem('uid', id); emit(); }
+  members.forEach((m) => { if (db.lists[m.list_id]) db.lists[m.list_id].members[m.user_id] = m.name; });
+  items.forEach((i) => {
+    db.items[i.id] = { id: i.id, listId: i.list_id, addedBy: i.added_by, title: i.title, caption: i.caption, image: i.image,
+      link: i.link, limit: i.claim_limit || '', removed: i.removed, updatedAt: ms(i.updated_at) };
+  });
+  db.claims = claims.map((c) => ({ itemId: c.item_id, userId: c.user_id, at: ms(c.created_at) }));
+  db.comments = comments.map((c) => ({ id: c.id, itemId: c.item_id, userId: c.user_id, text: c.text, at: ms(c.created_at) }));
+
+  // First time an account signs in, use its Google or email name instead of the default.
+  const first = !user.is_anonymous && db.users[user.id]?.name === 'Friend';
+  const name = user.user_metadata?.full_name || user.email?.split('@')[0];
+  if (first && name) { await supabase.rpc('set_name', { p_name: name }); db.users[user.id].name = name; }
+  set({ db, me: user.id, email: user.email || '', ready: true, error: null });
 }
 
-export function signOut() { sessionStorage.removeItem('uid'); emit(); }
-export function deleteAccount() { if (run(deleteUser, userId())) signOut(); }
+export async function run(fn, ...args) {
+  try { await fn(...args); await refresh(); return true; }
+  catch (e) { alert(e.message); return false; }
+}
+
+export async function signIn(email) {
+  localStorage.setItem('returnHash', location.hash);
+  const { data: { user } } = await supabase.auth.getUser();
+  const otp = () => supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } });
+  // A guest keeps their activity by adding an email to the same user. If the email already has an account, sign in to that instead.
+  let { error } = user?.is_anonymous ? await supabase.auth.updateUser({ email }, { emailRedirectTo: redirectTo() }) : await otp();
+  if (error && user?.is_anonymous) ({ error } = await otp());
+  alert(error ? error.message : 'Check your email for a sign-in link.');
+}
+
+export async function signInGoogle() {
+  localStorage.setItem('returnHash', location.hash);
+  const { data: { user } } = await supabase.auth.getUser();
+  const opts = { provider: 'google', options: { redirectTo: redirectTo() } };
+  let { error } = user?.is_anonymous ? await supabase.auth.linkIdentity(opts) : await supabase.auth.signInWithOAuth(opts);
+  if (error && user?.is_anonymous) ({ error } = await supabase.auth.signInWithOAuth(opts));
+  if (error) alert(error.message);
+}
+
+export async function signOut() {
+  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signInAnonymously();
+  if (error) return fail(error);
+  location.hash = '#/';
+  await refresh();
+}
+
+export async function deleteAccount() {
+  const { error } = await supabase.rpc('delete_account');
+  if (error) return alert(error.message);
+  await signOut();
+}
+
+async function boot() {
+  try {
+    const { data: { session } } = await supabase.auth.getSession(); // also completes an email or Google return
+    if (!session) { const { error } = await supabase.auth.signInAnonymously(); if (error) throw error; }
+    const back = localStorage.getItem('returnHash');
+    localStorage.removeItem('returnHash');
+    if (back && !location.hash) location.hash = back;
+    await refresh();
+    supabase.auth.onAuthStateChange(() => setTimeout(() => refresh(), 0));
+    addEventListener('hashchange', () => refresh());
+    addEventListener('focus', () => refresh());
+    let tick = 0;
+    setInterval(() => { if (document.visibilityState === 'visible') refresh(++tick % 6 === 0).catch(() => {}); }, 5000);
+  } catch (e) { fail(e); }
+}
+
+if (supabase) boot();
+else set({ ready: true, error: 'Add your Supabase URL and key to .env.local. See SETUP.md.' });

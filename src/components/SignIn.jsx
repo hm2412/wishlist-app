@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { signIn } from '../data/store.js';
+import { signIn, signInGoogle } from '../data/store.js';
 
 export default function SignIn({ title }) {
   const [email, setEmail] = useState('');
@@ -11,7 +11,7 @@ export default function SignIn({ title }) {
           <input type="email" required aria-label="Email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
           <button>Sign in</button>
         </form>
-        <button className="google" onClick={() => signIn('google.user@example.com')}>Continue with Google</button>
+        <button className="google" onClick={signInGoogle}>Continue with Google</button>
       </div>
     </div>
   );

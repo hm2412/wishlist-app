@@ -52,7 +52,7 @@ export default function Form({ fields, initial = {}, submit, flat, onSubmit, onC
   };
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (onSubmit(values) && !initial.title) { setValues(initial); e.target.reset(); } }}>
+    <form onSubmit={async (e) => { e.preventDefault(); const form = e.target; if ((await onSubmit(values)) && !initial.title) { setValues(initial); form.reset(); } }}>
       {fields.map(render)}
       <button className={flat ? 'primary plain' : 'primary'}>{submit}</button>
       {onCancel && <button type="button" onClick={onCancel}>Cancel</button>}

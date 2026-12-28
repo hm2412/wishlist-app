@@ -1,12 +1,12 @@
 import Form, { listFields } from '../components/Form.jsx';
 import { run } from '../data/store.js';
-import { saveList } from '../domain/actions.js';
+import { saveList } from '../data/api.js';
 
 export default function Home({ db, me }) {
   const mine = Object.values(db.lists).filter((l) => l.ownerId === me);
-  const create = (fields) => {
+  const create = async (fields) => {
     const id = crypto.randomUUID();
-    const ok = run(saveList, me, id, fields);
+    const ok = await run(saveList, me, id, fields);
     if (ok) location.hash = `/list/${id}`;
     return ok;
   };

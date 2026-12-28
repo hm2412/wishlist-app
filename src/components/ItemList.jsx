@@ -19,7 +19,7 @@ export default function ItemList({ heading, detailHeading = heading, items, acti
     return <>{heading}
       <div className="panel"><h2>Add item</h2>
         <Form fields={friendView ? friendFields : itemFields} submit="Add" flat onCancel={() => setOpen(null)}
-          onSubmit={(f) => { const ok = onAdd(f); if (ok) setOpen(null); return ok; }} />
+          onSubmit={async (f) => { const ok = await onAdd(f); if (ok) setOpen(null); return ok; }} />
       </div>
     </>;
   }

@@ -5,7 +5,7 @@ import Buying from '../components/Buying.jsx';
 import Comments from '../components/Comments.jsx';
 import SignIn from '../components/SignIn.jsx';
 import { run } from '../data/store.js';
-import * as act from '../domain/actions.js';
+import * as act from '../data/api.js';
 import { friendItems, isAccount } from '../domain/rules.js';
 
 export default function Friend({ db, me, list }) {

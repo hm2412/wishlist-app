@@ -1,5 +1,8 @@
 // Pure read rules. No React or browser APIs, so they are easy to test.
-export const isAccount = (id) => id.startsWith('acct:');
+// Set by the store when the signed-in user is a real account (not an anonymous guest).
+let accountId = null;
+export const setAccountId = (id) => { accountId = id; };
+export const isAccount = (id) => !!id && id === accountId;
 
 const nameOf = (db, list, id) => list.members[id] || db.users[id]?.name || 'A friend';
 
