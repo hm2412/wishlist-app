@@ -1,0 +1,13 @@
+name: Database check
+on:
+  pull_request:
+    branches: [dev, main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v3
+      - run: supabase db start
+      - run: supabase test db
+        if: hashFiles('supabase/tests/**/*.sql') != ''
