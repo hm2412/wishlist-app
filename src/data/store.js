@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase.js';
 import { setAccountId } from '../domain/rules.js';
+import { friendlyOtpError } from './otp.js';
 
 const EMPTY = { users: {}, lists: {}, items: {}, claims: [], comments: [] };
 let state = { db: EMPTY, me: null, email: '', ready: false, error: null };
@@ -54,14 +55,26 @@ export async function run(fn, ...args) {
   catch (e) { alert(e.message); return false; }
 }
 
-export async function signIn(email) {
+// Emails a link and a 6-digit code. Returns { type } to hand to verifyCode, or { error }.
+export async function requestEmailCode(email) {
   localStorage.setItem('returnHash', location.hash);
   const { data: { user } } = await supabase.auth.getUser();
-  const otp = () => supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } });
   // A guest keeps their activity by adding an email to the same user. If the email already has an account, sign in to that instead.
-  let { error } = user?.is_anonymous ? await supabase.auth.updateUser({ email }, { emailRedirectTo: redirectTo() }) : await otp();
-  if (error && user?.is_anonymous) ({ error } = await otp());
-  alert(error ? error.message : 'Check your email for a sign-in link.');
+  if (user?.is_anonymous) {
+    const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: redirectTo() });
+    if (!error) return { type: 'email_change' };
+  }
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } });
+  return error ? { error: error.message } : { type: 'email' };
+}
+
+// Returns null on success, or a message to show the person.
+export async function verifyCode(email, code, type) {
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type });
+  if (error) return friendlyOtpError(error);
+  localStorage.removeItem('returnHash');
+  await refresh();
+  return null;
 }
 
 export async function signInGoogle() {

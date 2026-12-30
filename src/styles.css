@@ -20,6 +20,9 @@ form .field { margin:0 0 24px; font-size:24px; font-weight:600; }
 .upload input { position:absolute; opacity:0; width:1px; height:1px; }
 .signin { display:grid; gap:18px; justify-items:start; } .signin form { display:flex; flex-wrap:wrap; gap:22px; }
 .signin .google { background:var(--field); min-width:367px; max-width:100%; text-align:left; }
+.signin p { flex-basis:100%; margin:0; font-size:16px; }
+.signin [role=alert] { color:#b00020; }
+.signin .code { width:9em; letter-spacing:.35em; text-align:center; }
 .box { display:flex; flex-wrap:wrap; gap:24px 40px; max-width:976px; margin-top:64px; padding:24px 30px; border:1px solid #000; border-radius:10px; }
 .box h2 { font-size:32px; margin:0; }
 .bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:16px; }
