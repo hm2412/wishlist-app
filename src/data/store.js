@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase.js';
 import { setAccountId } from '../domain/rules.js';
 import { friendlyOtpError } from './otp.js';
+import { prefetchUrls } from './images.js';
 
 const EMPTY = { users: {}, lists: {}, items: {}, claims: [], comments: [] };
 let state = { db: EMPTY, me: null, email: '', ready: false, error: null };
@@ -37,11 +38,13 @@ async function refresh(full = true) {
   });
   members.forEach((m) => { if (db.lists[m.list_id]) db.lists[m.list_id].members[m.user_id] = m.name; });
   items.forEach((i) => {
-    db.items[i.id] = { id: i.id, listId: i.list_id, addedBy: i.added_by, title: i.title, caption: i.caption, image: i.image,
+    db.items[i.id] = { id: i.id, listId: i.list_id, addedBy: i.added_by, title: i.title, caption: i.caption, image: i.image, imagePath: i.image_path,
       link: i.link, limit: i.claim_limit || '', removed: i.removed, updatedAt: ms(i.updated_at) };
   });
   db.claims = claims.map((c) => ({ itemId: c.item_id, userId: c.user_id, at: ms(c.created_at) }));
   db.comments = comments.map((c) => ({ id: c.id, itemId: c.item_id, userId: c.user_id, text: c.text, at: ms(c.created_at) }));
+
+  if (full) await prefetchUrls(Object.values(db.items).map((i) => i.imagePath).filter(Boolean)).catch(() => {});
 
   // First time an account signs in, use its Google or email name instead of the default.
   const first = !user.is_anonymous && db.users[user.id]?.name === 'Friend';
