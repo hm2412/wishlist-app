@@ -1,10 +1,12 @@
+import ItemImage from './ItemImage.jsx';
+
 // One item in full: picture, text, buttons (children) and an optional side panel.
 export default function ItemDetail({ item, onBack, aside, children }) {
   return (
     <div className="detail">
       <button className="back" onClick={onBack}>← Back</button>
       <div className="detail-body">
-        {item.image && <img className="detail-img" src={item.image} alt="" />}
+        <ItemImage item={item} className="detail-img" />
         <div className="detail-info">
           <h2 className="detail-title">{item.title}</h2>
           {item.addedByFriend && <p><strong>Added by {item.addedByName}</strong></p>}

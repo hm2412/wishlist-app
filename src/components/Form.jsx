@@ -1,30 +1,46 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import ItemImage from './ItemImage.jsx';
 
-const MAX_IMAGE = 500 * 1024;
+// A file field holds a File (new), null (removed) or undefined (unchanged).
+const blankFiles = (fields) => Object.fromEntries(fields.filter((f) => f.type === 'file').map((f) => [f.name, undefined]));
+
+function Preview({ file, existing }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    if (!file) return setUrl('');
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  if (file) return <img className="preview" src={url} alt="Selected" />;
+  return existing ? <ItemImage item={existing} className="preview" alt="Current" /> : null;
+}
 
 export default function Form({ fields, initial = {}, submit, flat, onSubmit, onCancel }) {
-  const [values, setValues] = useState(initial);
+  const fresh = () => ({ ...initial, ...blankFiles(fields) });
+  const [values, setValues] = useState(fresh);
+  const [busy, setBusy] = useState(false);
   const set = (name, value) => setValues((v) => ({ ...v, [name]: value }));
 
-  const readImage = (name, file) => {
+  const pick = (name, file) => {
     if (!file) return;
-    if (file.size > MAX_IMAGE) return alert('Image must be under 500 KB in this wireframe');
-    const reader = new FileReader();
-    reader.onload = () => set(name, reader.result);
-    reader.readAsDataURL(file);
+    if (!file.type.startsWith('image/')) return alert('Please choose an image file');
+    set(name, file);
   };
 
   const render = ({ name, label, type = 'text', layout = 'inline', hideLabel, ...rest }) => {
     const value = values[name] || '';
     const props = { value, onChange: (e) => set(name, e.target.value), ...rest };
     if (type === 'file') {
+      const file = values[name];
+      const existing = file === undefined && (initial.imagePath || initial.image) ? initial : null;
       return (
         <div key={name} className="field">
           <label className="inline">{label}
-            <input type="file" accept="image/*" onChange={(e) => readImage(name, e.target.files[0])} />
+            <input type="file" accept="image/*" onChange={(e) => pick(name, e.target.files[0])} />
           </label>
-          {value && <div><img className="preview" src={value} alt="Selected" />
-            <button type="button" onClick={() => set(name, '')}>Remove image</button></div>}
+          <Preview file={file} existing={existing} />
+          {(file || existing) && <button type="button" onClick={() => set(name, null)}>Remove image</button>}
         </div>
       );
     }
@@ -52,9 +68,15 @@ export default function Form({ fields, initial = {}, submit, flat, onSubmit, onC
   };
 
   return (
-    <form onSubmit={async (e) => { e.preventDefault(); const form = e.target; if ((await onSubmit(values)) && !initial.title) { setValues(initial); form.reset(); } }}>
+    <form onSubmit={async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      setBusy(true);
+      try { if ((await onSubmit(values)) && !initial.title) { setValues(fresh()); form.reset(); } }
+      finally { setBusy(false); }
+    }}>
       {fields.map(render)}
-      <button className={flat ? 'primary plain' : 'primary'}>{submit}</button>
+      <button className={flat ? 'primary plain' : 'primary'} disabled={busy}>{submit}</button>
       {onCancel && <button type="button" onClick={onCancel}>Cancel</button>}
     </form>
   );

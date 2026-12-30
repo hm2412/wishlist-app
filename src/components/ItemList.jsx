@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Form, { itemFields, friendFields } from './Form.jsx';
 import ItemDetail from './ItemDetail.jsx';
 import Avatar from './Avatar.jsx';
+import ItemImage from './ItemImage.jsx';
 
 // Cards, the item page and the in-line "Add item" panel. Used by owners and friends.
 // With friendView, items added by friends sit in their own box with an "Add your own item" button.
@@ -33,7 +34,7 @@ export default function ItemList({ heading, detailHeading = heading, items, acti
   const card = (i) => (
     <li key={i.id}>
       <button className="card" onClick={() => setOpen(i.id)}>
-        {i.image && <img className="thumb" src={i.image} alt="" />}
+        <ItemImage item={i} className="thumb" />
         <span>{i.title}</span>
         {i.addedByFriend && <small>Added by {i.addedByName}</small>}
         {i.removed && <small>Removed by owner</small>}

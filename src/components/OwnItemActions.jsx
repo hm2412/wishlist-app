@@ -8,7 +8,7 @@ export default function OwnItemActions({ item, me }) {
   if (editing) {
     return <Form fields={item.addedByFriend ? friendFields : itemFields} initial={item} submit="Save" onCancel={() => setEditing(false)}
       onSubmit={async ({ title, image, caption, link, limit }) => {
-        const ok = await run(saveItem, me, item.listId, item.id, { title, image, caption, link, limit });
+        const ok = await run(saveItem, me, item.listId, item.id, { title, image, caption, link, limit, imagePath: item.imagePath, legacyImage: item.image });
         if (ok) setEditing(false);
         return ok;
       }} />;
