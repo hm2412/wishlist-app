@@ -66,9 +66,3 @@ export async function removeImage(path) {
   const { error } = await supabase.storage.from(BUCKET).remove([path]);
   if (error) console.warn('Could not delete image', path, error.message);
 }
-
-// Old items kept their image as a data URL in the database. This lets an edit move it into Storage.
-export async function dataUrlToFile(dataUrl) {
-  const blob = await (await fetch(dataUrl)).blob();
-  return new File([blob], 'old-image', { type: blob.type });
-}

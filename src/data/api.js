@@ -1,7 +1,7 @@
 // Every write the app can make. Rules are enforced in the database (supabase/schema.sql).
 // The first argument is the current user, kept so call sites read the same as before.
 import { supabase } from './supabase.js';
-import { uploadImage, removeImage, dataUrlToFile } from './images.js';
+import { uploadImage, removeImage } from './images.js';
 
 async function call(fn, args) {
   const { error } = await supabase.rpc(fn, args);
@@ -17,7 +17,6 @@ export async function saveItem(me, listId, itemId, f) {
   let path = oldPath;
   if (f.image instanceof File) path = await uploadImage(f.image, listId, me);
   else if (f.image === null) path = null;
-  else if (!oldPath && f.legacyImage) path = await uploadImage(await dataUrlToFile(f.legacyImage), listId, me);
   const { error } = await supabase.rpc('save_item_v2', {
     p_id: itemId, p_list: listId, p_title: f.title, p_caption: f.caption ?? '',
     p_image_path: path, p_link: f.link || null, p_limit: f.limit ? 1 : null });

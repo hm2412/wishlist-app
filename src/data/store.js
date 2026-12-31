@@ -38,7 +38,7 @@ async function refresh(full = true) {
   });
   members.forEach((m) => { if (db.lists[m.list_id]) db.lists[m.list_id].members[m.user_id] = m.name; });
   items.forEach((i) => {
-    db.items[i.id] = { id: i.id, listId: i.list_id, addedBy: i.added_by, title: i.title, caption: i.caption, image: i.image, imagePath: i.image_path,
+    db.items[i.id] = { id: i.id, listId: i.list_id, addedBy: i.added_by, title: i.title, caption: i.caption, imagePath: i.image_path,
       link: i.link, limit: i.claim_limit || '', removed: i.removed, updatedAt: ms(i.updated_at) };
   });
   db.claims = claims.map((c) => ({ itemId: c.item_id, userId: c.user_id, at: ms(c.created_at) }));
@@ -98,8 +98,8 @@ export async function signOut() {
 }
 
 export async function deleteAccount() {
-  const { error } = await supabase.rpc('delete_account');
-  if (error) return alert(error.message);
+  const { error } = await supabase.functions.invoke('delete-account');
+  if (error) return alert('Could not delete your account. Please try again.');
   await signOut();
 }
 

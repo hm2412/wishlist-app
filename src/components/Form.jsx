@@ -33,7 +33,7 @@ export default function Form({ fields, initial = {}, submit, flat, onSubmit, onC
     const props = { value, onChange: (e) => set(name, e.target.value), ...rest };
     if (type === 'file') {
       const file = values[name];
-      const existing = file === undefined && (initial.imagePath || initial.image) ? initial : null;
+      const existing = file === undefined && initial.imagePath ? initial : null;
       return (
         <div key={name} className="field">
           <label className="inline">{label}
