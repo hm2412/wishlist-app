@@ -1,5 +1,5 @@
 const FACES = ['🐱', '🦊', '🌱', '🐻', '🐼', '🐸', '🦉', '🐙'];
-const TINTS = ['#E4D2EE', '#F2D0BF', '#BFEFDD', '#F5F2D1', '#D1ECF5', '#F0D2E3'];
+const TINTS = ['#EFD2E3', '#F2D0BF', '#9BECD0', '#F5F2D1', '#D1ECF5', '#F0D2E3'];
 
 // A friendly, stable icon for a name. Swap for real profile pictures later.
 export default function Avatar({ name, size = 32 }) {

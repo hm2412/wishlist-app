@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { requestEmailCode, verifyCode, signInGoogle } from '../data/store.js';
 import { cleanCode, isCompleteCode } from '../data/otp.js';
 
-export default function SignIn({ title }) {
+export default function SignIn({ title, hint }) {
   const [email, setEmail] = useState('');
   const [type, setType] = useState(null); // set once a code has been sent
   const [code, setCode] = useState('');
@@ -27,18 +27,18 @@ export default function SignIn({ title }) {
   const changeEmail = () => { setType(null); setCode(''); setError(''); };
 
   return (
-    <div className={title ? 'box' : undefined}>
-      {title && <h2>{title}</h2>}
+    <div className={type ? 'verify' : title ? 'share' : undefined}>
+      {type ? <h1>Check your email</h1> : title && <div><h2>{title}</h2>{hint && <p>{hint}</p>}</div>}
       <div className="signin">
         {!type ? <>
           <form onSubmit={send}>
             <input type="email" required aria-label="Email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button disabled={busy}>Sign in</button>
+            <button className="solid" disabled={busy}>Sign in</button>
           </form>
           <button className="google" onClick={signInGoogle}>Continue with Google</button>
         </> : (
           <form onSubmit={verify}>
-            <p id="code-help">We emailed {email}. Enter the 6-digit code, or open the link in that email in this browser.</p>
+            <p id="code-help">We emailed a sign-in code to <strong>{email}</strong>. Enter the 6-digit code below, or open the link in that email in this browser.</p>
             <input className="code" inputMode="numeric" autoComplete="one-time-code" aria-label="6-digit code" aria-describedby="code-help"
               placeholder="000000" value={code} onChange={(e) => setCode(cleanCode(e.target.value))} />
             <button disabled={busy || !isCompleteCode(code)}>Verify</button>
