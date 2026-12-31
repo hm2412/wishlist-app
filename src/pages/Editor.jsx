@@ -10,17 +10,17 @@ export default function Editor({ db, me, list }) {
   const link = `${location.origin}${location.pathname}#/s/${list.token}`;
   return (
     <main>
-      <ItemList heading={<h1>{list.title}</h1>} items={ownerItems(db, list)}
+      <ItemList heading={<div><p className="eyebrow">Your wishlist</p><h1>{list.title}</h1></div>} backLabel={list.title} items={ownerItems(db, list)}
         onAdd={(f) => run(saveItem, me, list.id, null, f)}
         actions={(item) => <OwnItemActions item={item} me={me} />} />
-      <details style={{ marginTop: 48 }}><summary>Edit wishlist</summary>
+      <details className="extra"><summary>Edit wishlist</summary>
         <div className="panel">
           <Form fields={listFields} initial={list} submit="Save"
             onSubmit={({ title, caption }) => run(saveList, me, list.id, { title, caption })} />
         </div>
       </details>
-      {!isAccount(me) ? <SignIn title="Create an account to share" /> : (
-        <div className="box">
+      {!isAccount(me) ? <div className="extra"><SignIn title="Create an account to share" hint="Sign in to share this wishlist with friends." /></div> : (
+        <div className="share extra">
           <h2>Share</h2>
           <input readOnly aria-label="Share link" value={link} />
           <button onClick={() => navigator.clipboard.writeText(link)}>Copy</button>
