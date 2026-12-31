@@ -4,6 +4,7 @@ import { supabase } from './supabase.js';
 import { setAccountId } from '../domain/rules.js';
 import { friendlyOtpError } from './otp.js';
 import { prefetchUrls } from './images.js';
+import { parseAuthError, canRetryAsSignIn } from './authErrors.js';
 
 const EMPTY = { users: {}, lists: {}, items: {}, claims: [], comments: [] };
 let state = { db: EMPTY, me: null, email: '', ready: false, error: null };
@@ -105,12 +106,25 @@ export async function deleteAccount() {
 
 async function boot() {
   try {
+    // Errors from a Google round trip arrive in the address. Read them, then clean the address up.
+    const urlError = parseAuthError(location.search, location.hash);
+    if (urlError) history.replaceState(null, '', location.pathname);
+    const tried = sessionStorage.getItem('googleRetry');
+    if (!urlError) sessionStorage.removeItem('googleRetry');
+    if (canRetryAsSignIn(urlError, tried)) {
+      sessionStorage.setItem('googleRetry', '1');
+      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectTo() } });
+      if (error) fail(error);
+      return;
+    }
+
     const { data: { session } } = await supabase.auth.getSession(); // also completes an email or Google return
     if (!session) { const { error } = await supabase.auth.signInAnonymously(); if (error) throw error; }
     const back = localStorage.getItem('returnHash');
     localStorage.removeItem('returnHash');
     if (back && !location.hash) location.hash = back;
     await refresh();
+    if (urlError) alert(urlError.description || 'Sign-in failed. Please try again.');
     supabase.auth.onAuthStateChange(() => setTimeout(() => refresh(), 0));
     addEventListener('hashchange', () => refresh());
     addEventListener('focus', () => refresh());
