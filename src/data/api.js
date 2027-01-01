@@ -32,3 +32,9 @@ export const unclaim = (_me, id) => call('unclaim_item', { p_id: id });
 export const saveComment = (_me, itemId, commentId, text) => call('save_comment', { p_id: commentId, p_item: itemId, p_text: text });
 export const removeComment = (_me, id) => call('remove_comment', { p_id: id });
 export const setName = (_me, name) => call('set_name', { p_name: name });
+
+// Removes the list, everything on it and its image files. Done by an Edge Function because files need the Storage API.
+export async function deleteList(_me, id) {
+  const { error } = await supabase.functions.invoke('delete-list', { body: { listId: id } });
+  if (error) throw new Error('Could not delete the wishlist. Please try again.');
+}
