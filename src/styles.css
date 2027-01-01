@@ -91,3 +91,8 @@ main:has(.additem) .extra,main:has(.detail) .extra{display:none}
 .buyer { display:inline-flex; align-items:center; gap:8px; }
 .avatar { display:inline-flex; align-items:center; justify-content:center; flex:none; width:var(--s,32px); height:var(--s,32px); border:1px solid #6b6b7a; border-radius:50%; font-size:calc(var(--s,32px) * .55); }
 .badge { padding:1px 10px; border:1px solid #2a7a5a; border-radius:10px; background:#9BEBCF; font:700 12px 'Open Sans',sans-serif; }
+a.chip{text-decoration:none}
+button,.fake-button,a.chip,a.pill,a.profile,.backlink,summary{transition:transform .08s ease,filter .08s ease}
+button:not(:disabled):active,.drop:active .fake-button,a.chip:active,a.pill:active,a.profile:active,.backlink:active,summary:active{transform:translateY(2px) scale(.96);filter:brightness(.92)}
+@media(max-width:500px){.logo{font-size:29px}}
+@media(prefers-reduced-motion:reduce){button,.fake-button,a.chip,a.pill,a.profile,.backlink,summary{transition:none}button:not(:disabled):active,.drop:active .fake-button,a.chip:active,a.pill:active,a.profile:active,.backlink:active,summary:active{transform:none}}
