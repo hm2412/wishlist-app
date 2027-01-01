@@ -23,17 +23,20 @@ export default function App() {
   const guestName = sharedList?.members[me];
   const accountName = db.users[me]?.name || email;
 
-  if (error)
+  const logo = (
+    <a className="logo" href="#/" aria-label="wishlist home">w<span>i</span>shlist builder</a>
+  );
+  if (error || !ready)
     return (
-      <main>
-        <p>{error}</p>
-      </main>
-    );
-  if (!ready)
-    return (
-      <main>
-        <p>Loading…</p>
-      </main>
+      <>
+        <header>{logo}</header>
+        <main className="loading">
+          {error ? <p role="alert">{error}</p> : <>
+            <p role="status">Load<span>i</span>ng...</p>
+            <div className="progress"><div /></div>
+          </>}
+        </main>
+      </>
     );
 
   let page = <Home db={db} me={me} />;
@@ -60,9 +63,10 @@ export default function App() {
   return (
     <>
       <header>
-        <a className="logo" href="#/" aria-label="wishlist home">
-          w<span>i</span>shlist
-        </a>
+        {logo}
+        <div className="nav">
+        {route === "list" && isAccount(me) && <a className="chip" href="#/">▦ Wishlist studio</a>}
+        {route === "s" && <span className="chip mint">🎁 Shared wishlist</span>}
         {isAccount(me) ? (
           <a className="profile" href="#/profile">
             <Avatar name={accountName} size={40} />
@@ -73,6 +77,7 @@ export default function App() {
         ) : (
           !route && <SignIn />
         )}
+        </div>
       </header>
       {page}
     </>

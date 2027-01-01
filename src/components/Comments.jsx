@@ -21,7 +21,7 @@ export default function Comments({ item, me, onComment, onDelete }) {
       <h2>Comments <span className="count">{item.comments.length}</span></h2>
       <form onSubmit={async (e) => { e.preventDefault(); if (await onComment(null, text)) setText(''); }}>
         <textarea rows="3" aria-label="Write a comment" placeholder="Write a comment..." value={text} onChange={(e) => setText(e.target.value)} />
-        <button className="post">Post comment</button>
+        <button className="post solid">Post comment</button>
       </form>
       <div className="conv"><span>Conversation</span><span>Newest first</span></div>
       <ul>

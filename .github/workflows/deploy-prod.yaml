@@ -15,3 +15,5 @@ jobs:
       - uses: supabase/setup-cli@v3
       - run: supabase link --project-ref "$PROJECT_ID"
       - run: supabase db push --yes --remote
+      - run: supabase functions deploy delete-account --remote="$PROJECT_ID" --yes
+      - run: supabase functions deploy delete-list --remote="$PROJECT_ID" --yes

@@ -2,6 +2,9 @@
 import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase.js';
 import { setAccountId } from '../domain/rules.js';
+import { friendlyOtpError } from './otp.js';
+import { prefetchUrls } from './images.js';
+import { parseAuthError, canRetryAsSignIn } from './authErrors.js';
 
 const EMPTY = { users: {}, lists: {}, items: {}, claims: [], comments: [] };
 let state = { db: EMPTY, me: null, email: '', ready: false, error: null };
@@ -36,11 +39,13 @@ async function refresh(full = true) {
   });
   members.forEach((m) => { if (db.lists[m.list_id]) db.lists[m.list_id].members[m.user_id] = m.name; });
   items.forEach((i) => {
-    db.items[i.id] = { id: i.id, listId: i.list_id, addedBy: i.added_by, title: i.title, caption: i.caption, image: i.image,
+    db.items[i.id] = { id: i.id, listId: i.list_id, addedBy: i.added_by, title: i.title, caption: i.caption, imagePath: i.image_path,
       link: i.link, limit: i.claim_limit || '', removed: i.removed, updatedAt: ms(i.updated_at) };
   });
   db.claims = claims.map((c) => ({ itemId: c.item_id, userId: c.user_id, at: ms(c.created_at) }));
   db.comments = comments.map((c) => ({ id: c.id, itemId: c.item_id, userId: c.user_id, text: c.text, at: ms(c.created_at) }));
+
+  if (full) await prefetchUrls(Object.values(db.items).map((i) => i.imagePath).filter(Boolean)).catch(() => {});
 
   // First time an account signs in, use its Google or email name instead of the default.
   const first = !user.is_anonymous && db.users[user.id]?.name === 'Friend';
@@ -54,14 +59,26 @@ export async function run(fn, ...args) {
   catch (e) { alert(e.message); return false; }
 }
 
-export async function signIn(email) {
+// Emails a link and a 6-digit code. Returns { type } to hand to verifyCode, or { error }.
+export async function requestEmailCode(email) {
   localStorage.setItem('returnHash', location.hash);
   const { data: { user } } = await supabase.auth.getUser();
-  const otp = () => supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } });
   // A guest keeps their activity by adding an email to the same user. If the email already has an account, sign in to that instead.
-  let { error } = user?.is_anonymous ? await supabase.auth.updateUser({ email }, { emailRedirectTo: redirectTo() }) : await otp();
-  if (error && user?.is_anonymous) ({ error } = await otp());
-  alert(error ? error.message : 'Check your email for a sign-in link.');
+  if (user?.is_anonymous) {
+    const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: redirectTo() });
+    if (!error) return { type: 'email_change' };
+  }
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } });
+  return error ? { error: error.message } : { type: 'email' };
+}
+
+// Returns null on success, or a message to show the person.
+export async function verifyCode(email, code, type) {
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type });
+  if (error) return friendlyOtpError(error);
+  localStorage.removeItem('returnHash');
+  await refresh();
+  return null;
 }
 
 export async function signInGoogle() {
@@ -82,19 +99,32 @@ export async function signOut() {
 }
 
 export async function deleteAccount() {
-  const { error } = await supabase.rpc('delete_account');
-  if (error) return alert(error.message);
+  const { error } = await supabase.functions.invoke('delete-account');
+  if (error) return alert('Could not delete your account. Please try again.');
   await signOut();
 }
 
 async function boot() {
   try {
+    // Errors from a Google round trip arrive in the address. Read them, then clean the address up.
+    const urlError = parseAuthError(location.search, location.hash);
+    if (urlError) history.replaceState(null, '', location.pathname);
+    const tried = sessionStorage.getItem('googleRetry');
+    if (!urlError) sessionStorage.removeItem('googleRetry');
+    if (canRetryAsSignIn(urlError, tried)) {
+      sessionStorage.setItem('googleRetry', '1');
+      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectTo() } });
+      if (error) fail(error);
+      return;
+    }
+
     const { data: { session } } = await supabase.auth.getSession(); // also completes an email or Google return
     if (!session) { const { error } = await supabase.auth.signInAnonymously(); if (error) throw error; }
     const back = localStorage.getItem('returnHash');
     localStorage.removeItem('returnHash');
     if (back && !location.hash) location.hash = back;
     await refresh();
+    if (urlError) alert(urlError.description || 'Sign-in failed. Please try again.');
     supabase.auth.onAuthStateChange(() => setTimeout(() => refresh(), 0));
     addEventListener('hashchange', () => refresh());
     addEventListener('focus', () => refresh());
