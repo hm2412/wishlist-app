@@ -3,11 +3,15 @@ import ItemList from '../components/ItemList.jsx';
 import OwnItemActions from '../components/OwnItemActions.jsx';
 import SignIn from '../components/SignIn.jsx';
 import { run } from '../data/store.js';
-import { saveList, saveItem, replaceToken } from '../data/api.js';
+import { saveList, saveItem, replaceToken, deleteList } from '../data/api.js';
 import { ownerItems, isAccount } from '../domain/rules.js';
 
 export default function Editor({ db, me, list }) {
   const link = `${location.origin}${location.pathname}#/s/${list.token}`;
+  const remove = async () => {
+    const warning = `Delete "${list.title}"? This removes all its items, and everything friends added, claimed or commented. It can't be undone.`;
+    if (confirm(warning) && await run(deleteList, me, list.id)) location.hash = '#/';
+  };
   return (
     <main>
       <ItemList heading={<div><p className="eyebrow">Your wishlist</p><h1>{list.title}</h1></div>} backLabel={list.title} items={ownerItems(db, list)}
@@ -17,6 +21,7 @@ export default function Editor({ db, me, list }) {
         <div className="panel">
           <Form fields={listFields} initial={list} submit="Save"
             onSubmit={({ title, caption }) => run(saveList, me, list.id, { title, caption })} />
+          <div className="account"><button className="danger" onClick={remove}>Delete wishlist</button></div>
         </div>
       </details>
       {!isAccount(me) ? <div className="extra"><SignIn title="Create an account to share" hint="Sign in to share this wishlist with friends." /></div> : (
