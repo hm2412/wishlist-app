@@ -23,13 +23,13 @@ export default function App() {
   const guestName = sharedList?.members[me];
   const accountName = db.users[me]?.name || email;
 
-  const logo = (extra) => (
-    <a className="logo" href="#/" aria-label="wishlist home">w<span>i</span>shlist{extra}</a>
+  const logo = (
+    <a className="logo" href="#/" aria-label="wishlist home">w<span>i</span>shlist builder</a>
   );
   if (error || !ready)
     return (
       <>
-        <header>{logo(" builder")}</header>
+        <header>{logo}</header>
         <main className="loading">
           {error ? <p role="alert">{error}</p> : <>
             <p role="status">Load<span>i</span>ng...</p>
@@ -63,9 +63,9 @@ export default function App() {
   return (
     <>
       <header>
-        {logo(!route && !isAccount(me) ? " builder" : "")}
+        {logo}
         <div className="nav">
-        {route === "list" && <span className="chip">▦ Wishlist studio</span>}
+        {route === "list" && isAccount(me) && <a className="chip" href="#/">▦ Wishlist studio</a>}
         {route === "s" && <span className="chip mint">🎁 Shared wishlist</span>}
         {isAccount(me) ? (
           <a className="profile" href="#/profile">
