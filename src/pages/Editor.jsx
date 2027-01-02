@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Form, { listFields } from '../components/Form.jsx';
 import ItemList from '../components/ItemList.jsx';
 import OwnItemActions from '../components/OwnItemActions.jsx';
@@ -8,9 +9,13 @@ import { ownerItems, isAccount } from '../domain/rules.js';
 
 export default function Editor({ db, me, list }) {
   const link = `${location.origin}${location.pathname}#/s/${list.token}`;
+  const [deleting, setDeleting] = useState(false);
   const remove = async () => {
     const warning = `Delete "${list.title}"? This removes all its items, and everything friends added, claimed or commented. It can't be undone.`;
-    if (confirm(warning) && await run(deleteList, me, list.id)) location.hash = '#/';
+    if (!confirm(warning)) return;
+    setDeleting(true);
+    try { if (await run(deleteList, me, list.id)) location.hash = '#/'; }
+    finally { setDeleting(false); }
   };
   return (
     <main>
@@ -21,7 +26,7 @@ export default function Editor({ db, me, list }) {
         <div className="panel">
           <Form fields={listFields} initial={list} submit="Save"
             onSubmit={({ title, caption }) => run(saveList, me, list.id, { title, caption })} />
-          <div className="account"><button className="danger" onClick={remove}>Delete wishlist</button></div>
+          <div className="account"><button className="danger" disabled={deleting} onClick={remove}>Delete wishlist</button></div>
         </div>
       </details>
       {!isAccount(me) ? <div className="extra"><SignIn title="Create an account to share" hint="Sign in to share this wishlist with friends." /></div> : (
@@ -33,6 +38,7 @@ export default function Editor({ db, me, list }) {
           <p>Opening this link while logged out can spoil the surprise.</p>
         </div>
       )}
+      {deleting && <div className="backdrop"><div className="dialog" role="alertdialog" aria-label="Deleting your wishlist"><div className="spinner" /><h2>Deleting your wishlist…</h2><p>Please wait while we delete your wishlist.</p></div></div>}
     </main>
   );
 }
