@@ -31,7 +31,6 @@ export function saveItem(db, userId, listId, itemId, fields) {
   need(!old || old.addedBy === userId, 'Not your item');
   need(fields.title?.trim(), 'Title is required');
   need(!fields.link || /^https?:\/\//i.test(fields.link), 'Link must start with http:// or https://');
-  need(!fields.limit || (Number.isInteger(+fields.limit) && +fields.limit >= 1), 'Limit must be 1 or more');
   const id = itemId || crypto.randomUUID();
   return put(db, 'items', { ...old, ...fields, id, listId, addedBy: userId, updatedAt: Date.now() });
 }
@@ -55,7 +54,7 @@ export function claim(db, userId, itemId) {
   const claims = db.claims.filter((c) => c.itemId === itemId);
   if (claims.some((c) => c.userId === userId)) return db;
   need(!item.removed, 'This item was removed');
-  need(!item.limit || claims.length < +item.limit, 'Already claimed');
+  need(item.addedBy === db.lists[item.listId].ownerId, 'Only items added by the owner can be claimed');
   return { ...db, claims: [...db.claims, { itemId, userId, at: Date.now() }] };
 }
 

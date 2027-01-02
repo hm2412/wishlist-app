@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import * as act from '../src/domain/actions.js';
 import { ownerItems, friendItems } from '../src/domain/rules.js';
 
-function setup(limit) {
+function setup() {
   let db = { users: {}, lists: {}, items: {}, claims: [], comments: [] };
   db = act.saveList(db, 'acct:o', 'L', { title: 'Birthday' });
-  db = act.saveItem(db, 'acct:o', 'L', null, { title: 'Book', limit });
+  db = act.saveItem(db, 'acct:o', 'L', null, { title: 'Book' });
   return { db, id: Object.keys(db.items)[0] };
 }
 
@@ -21,13 +21,13 @@ test('owner never sees friend activity', () => {
   assert.equal(seen[0].comments.length, 0);
 });
 
-test('limit of 1 allows one claim; no limit allows many', () => {
-  const one = setup(1);
-  const next = act.claim(one.db, 'guest:a', one.id);
-  assert.throws(() => act.claim(next, 'guest:b', one.id), /Already claimed/);
-  const many = setup('');
-  const after = act.claim(act.claim(many.db, 'guest:a', many.id), 'guest:b', many.id);
-  assert.equal(after.claims.length, 2);
+test('anyone can claim owner items, but friend-added items cannot be claimed', () => {
+  const { db, id } = setup();
+  const both = act.claim(act.claim(db, 'guest:a', id), 'guest:b', id);
+  assert.equal(both.claims.length, 2);
+  const withFriendItem = act.saveItem(db, 'guest:a', 'L', null, { title: 'Socks' });
+  const friendItemId = Object.keys(withFriendItem.items).find((k) => k !== id);
+  assert.throws(() => act.claim(withFriendItem, 'guest:b', friendItemId), /added by the owner/);
 });
 
 test('removed claimed items stay visible to friends only', () => {

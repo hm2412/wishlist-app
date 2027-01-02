@@ -40,7 +40,7 @@ async function refresh(full = true) {
   members.forEach((m) => { if (db.lists[m.list_id]) db.lists[m.list_id].members[m.user_id] = m.name; });
   items.forEach((i) => {
     db.items[i.id] = { id: i.id, listId: i.list_id, addedBy: i.added_by, title: i.title, caption: i.caption, imagePath: i.image_path,
-      link: i.link, limit: i.claim_limit || '', removed: i.removed, updatedAt: ms(i.updated_at) };
+      link: i.link, removed: i.removed, updatedAt: ms(i.updated_at) };
   });
   db.claims = claims.map((c) => ({ itemId: c.item_id, userId: c.user_id, at: ms(c.created_at) }));
   db.comments = comments.map((c) => ({ id: c.id, itemId: c.item_id, userId: c.user_id, text: c.text, at: ms(c.created_at) }));
