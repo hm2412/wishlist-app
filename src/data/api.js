@@ -19,7 +19,7 @@ export async function saveItem(me, listId, itemId, f) {
   else if (f.image === null) path = null;
   const { error } = await supabase.rpc('save_item_v2', {
     p_id: itemId, p_list: listId, p_title: f.title, p_caption: f.caption ?? '',
-    p_image_path: path, p_link: f.link || null, p_limit: f.limit ? 1 : null });
+    p_image_path: path, p_link: f.link || null });
   if (error) {
     if (path && path !== oldPath) await removeImage(path); // the save failed, so drop the new upload
     throw new Error(error.message);
